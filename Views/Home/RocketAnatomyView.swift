@@ -6,7 +6,7 @@ struct RocketAnatomyView: View {
     @State private var selectedPartIndex: Int? = nil
     @State private var appeared = false
 
-    let rocketParts = RocketAnatomyData.standardDetailedRocket
+    let rocketParts: [AnatomySection]
     let accentColor: Color
 
     var body: some View {
@@ -141,6 +141,7 @@ struct RocketSectionWithCallout: View {
             // rocket body piece
             Button(action: onTap) {
                 RealisticRocketPiece(
+                    part: part,
                     index: index,
                     totalParts: totalParts,
                     isSelected: isSelected,
@@ -227,21 +228,11 @@ struct RocketSectionWithCallout: View {
 
 // the actual rocket piece shape - drawn to look realistic
 struct RealisticRocketPiece: View {
+    let part: AnatomySection
     let index: Int
     let totalParts: Int
     let isSelected: Bool
     let accentColor: Color
-
-    // metallic color palette
-    private var metalColors: (light: Color, dark: Color) {
-        switch index {
-        case 0: return (Color(white: 0.92), Color(white: 0.72))
-        case 1: return (Color(white: 0.85), Color(white: 0.62))
-        case 2: return (Color(white: 0.75), Color(white: 0.50))
-        case 3: return (Color(white: 0.55), Color(white: 0.30))
-        default: return (Color(white: 0.8), Color(white: 0.6))
-        }
-    }
 
     var body: some View {
         GeometryReader { geo in
@@ -249,72 +240,108 @@ struct RealisticRocketPiece: View {
             let h = max(geo.size.height, 1)
 
             ZStack {
-                // glow behind when selected
-                if isSelected {
-                    RoundedRectangle(cornerRadius: index == 0 ? 16 : 4)
-                        .fill(accentColor.opacity(0.15))
-                        .frame(width: w + 8, height: h + 8)
-                        .blur(radius: 10)
+                if let imageName = part.imageName {
+                    // Use actual part image (diagram) if provided
+                    if isSelected {
+                        Image(imageName)
+                            .resizable()
+                            .scaledToFit()
+                            .colorMultiply(accentColor)
+                            .blur(radius: 8)
+                    }
+                    
+                    Image(imageName)
+                        .resizable()
+                        .scaledToFit()
+                        // Use template rendering for a diagram look if you want, or just default image
+                        .renderingMode(.template)
+                        .foregroundColor(isSelected ? accentColor : accentColor.opacity(0.6))
+                        .overlay(
+                            Image(imageName)
+                                .resizable()
+                                .scaledToFit()
+                                .opacity(0.1) // Subtle overlay of original image details
+                        )
+                } else {
+                    // Fallback to procedural blueprint shape
+                    // glow behind when selected
+                    if isSelected {
+                        RocketPieceShape(index: index, totalParts: totalParts)
+                            .fill(accentColor.opacity(0.12))
+                            .blur(radius: 8)
+                    }
+
+                    // Blueprint base fill (semi-translucent grid/mesh style)
+                    RocketPieceShape(index: index, totalParts: totalParts)
+                    .fill(
+                        ZStack {
+                            // Dark blueprint translucent fill
+                            Color(red: 0.05, green: 0.08, blue: 0.15).opacity(isSelected ? 0.75 : 0.45)
+                            
+                            // Technical mesh grid pattern
+                            BlueprintGridPattern()
+                                .stroke(accentColor.opacity(isSelected ? 0.25 : 0.1), lineWidth: 0.5)
+                        }
+                    )
+                
+                // Technical internal structural indicator lines (simulating blueprint interior details)
+                RocketPieceShape(index: index, totalParts: totalParts)
+                    .stroke(accentColor.opacity(isSelected ? 0.35 : 0.15), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                    .scaleEffect(0.9)
+                
+                // Bold outer diagram outline
+                RocketPieceShape(index: index, totalParts: totalParts)
+                    .stroke(
+                        isSelected ? accentColor : accentColor.opacity(0.5),
+                        lineWidth: isSelected ? 2 : 1.5
+                    )
+                
+                // Center alignment marker line (very subtle blueprint styling)
+                Path { path in
+                    path.move(to: CGPoint(x: w / 2, y: 0))
+                    path.addLine(to: CGPoint(x: w / 2, y: h))
+                }
+                .stroke(accentColor.opacity(isSelected ? 0.3 : 0.1), style: StrokeStyle(lineWidth: 0.5, dash: [8, 4]))
                 }
 
-                // rocket body shape
-                RocketPieceShape(index: index, totalParts: totalParts)
-                    .fill(
-                        LinearGradient(
-                            colors: isSelected
-                                ? [accentColor.opacity(0.6), accentColor.opacity(0.3)]
-                                : [metalColors.light, metalColors.dark],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
-                    )
-                    .overlay(
-                        RocketPieceShape(index: index, totalParts: totalParts)
-                            .strokeBorder(
-                                LinearGradient(
-                                    colors: [
-                                        Color.white.opacity(isSelected ? 0.35 : 0.2),
-                                        Color.white.opacity(0.05)
-                                    ],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                ),
-                                lineWidth: 1
-                            )
-                    )
-                    // metallic highlight strip
-                    .overlay(
-                        RocketPieceShape(index: index, totalParts: totalParts)
-                            .fill(
-                                LinearGradient(
-                                    colors: [
-                                        Color.white.opacity(0.25),
-                                        Color.white.opacity(0.0),
-                                        Color.white.opacity(0.0)
-                                    ],
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                )
-                            )
-                            .mask(
-                                Rectangle()
-                                    .frame(width: w * 0.25)
-                                    .offset(x: -w * 0.25)
-                            )
-                    )
-                    .shadow(color: .black.opacity(0.4), radius: 6, x: 3, y: 3)
-                    .shadow(color: isSelected ? accentColor.opacity(0.4) : .clear, radius: 12)
-
-                // icon when selected
+                // Icon when selected
                 if isSelected {
-                    Image(systemName: "magnifyingglass")
+                    Image(systemName: "info.circle.fill")
                         .font(.system(size: 16, weight: .bold))
-                        .foregroundColor(.white.opacity(0.9))
+                        .foregroundColor(accentColor)
+                        .background(Circle().fill(Color.black).frame(width: 24, height: 24))
                 }
             }
             .frame(width: w, height: h)
         }
         .contentShape(Rectangle())
+    }
+}
+
+// Blueprint grid pattern helper
+struct BlueprintGridPattern: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let stepX: CGFloat = 8
+        let stepY: CGFloat = 8
+        
+        // Vertical lines
+        var x: CGFloat = stepX
+        while x < rect.width {
+            path.move(to: CGPoint(x: x, y: 0))
+            path.addLine(to: CGPoint(x: x, y: rect.height))
+            x += stepX
+        }
+        
+        // Horizontal lines
+        var y: CGFloat = stepY
+        while y < rect.height {
+            path.move(to: CGPoint(x: 0, y: y))
+            path.addLine(to: CGPoint(x: rect.width, y: y))
+            y += stepY
+        }
+        
+        return path
     }
 }
 

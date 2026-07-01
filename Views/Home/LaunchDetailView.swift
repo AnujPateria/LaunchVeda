@@ -191,7 +191,9 @@ struct LaunchDetailView: View {
         .preferredColorScheme(.dark)
         .onReceive(timer) { self.now = $0 }
         .navigationDestination(isPresented: $showRocketAnatomy) {
-            RocketAnatomyView(accentColor: agencyColor)
+            let parts = MockData.rocketParts(for: launch.rocketName)
+            let anatomyParts = RocketAnatomyData.from(rocketParts: parts)
+            RocketAnatomyView(rocketParts: anatomyParts, accentColor: agencyColor)
         }
     }
 

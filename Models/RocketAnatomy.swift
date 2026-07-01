@@ -17,9 +17,31 @@ struct AnatomySection: Identifiable {
     let description: String
     let relativeYPosition: CGFloat
     let subParts: [AnatomySubPart]
+    var imageName: String? = nil
 }
 
 struct RocketAnatomyData {
+    static func from(rocketParts: [RocketPart]) -> [AnatomySection] {
+        return rocketParts.enumerated().map { index, part in
+            let yPos = 0.15 + CGFloat(index) * 0.25
+            let subParts = part.subparts.map { sub in
+                AnatomySubPart(
+                    name: sub.name,
+                    systemType: sub.specs.first?.label ?? "Component",
+                    detailText: sub.description
+                )
+            }
+            return AnatomySection(
+                name: part.name,
+                headlineText: part.specs.first(where: { $0.label.lowercased().contains("height") || $0.label.lowercased().contains("thrust") })?.value ?? "System Overview",
+                description: part.description,
+                relativeYPosition: yPos > 0.9 ? 0.9 : yPos,
+                subParts: subParts,
+                imageName: part.partImageName
+            )
+        }
+    }
+
     static let standardDetailedRocket: [AnatomySection] = [
         AnatomySection(
             name: "Payload Fairing",

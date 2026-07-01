@@ -14,7 +14,10 @@ struct RealisticImageRocketExplorerView: View {
             return !isDismantled ? "saturn_v_exploded_transparent" : "saturn_v_isolated" 
         }
         if name.contains("lvm3") || name.contains("gslv") || name.contains("chandrayan") || name.contains("chandrayaan") {
-            return "lvm3_full"
+            return !isDismantled ? "lvm3_exploded" : "lvm3_full"
+        }
+        if name.contains("h-iia") || name.contains("h2a") || name.contains("hayabusa") {
+            return !isDismantled ? "h2a_expanded" : "h2a_assembled"
         }
         if name.contains("sls") { return "sls_block1" }
         return !isDismantled ? "saturn_v_exploded_transparent" : "saturn_v_isolated"
@@ -28,12 +31,11 @@ struct RealisticImageRocketExplorerView: View {
 
     var body: some View {
         GeometryReader { outerGeo in
-            let rocketHeight = max(outerGeo.size.height, 1) * 0.78
-            let headerHeight: CGFloat = 70
-            let safeNumberH = max(outerGeo.size.height, 1) * 0.75
-            let numberGap = safeNumberH / CGFloat(max(1, parts.count))
-            let numberXOffset = max(outerGeo.size.width, 1) * 0.28
-            let topOffset = headerHeight + 10
+            let headerHeight: CGFloat = 60
+            let rocketHeight = max(outerGeo.size.height, 1) * 0.82
+            let topOfRocketY = headerHeight + (max(outerGeo.size.height - headerHeight, 1) - rocketHeight) / 2
+            let rocketCenterY = topOfRocketY + rocketHeight / 2
+            let numberXOffset = max(outerGeo.size.width, 1) * 0.30
             
             ZStack {
                 // background
@@ -59,22 +61,20 @@ struct RealisticImageRocketExplorerView: View {
                 .zIndex(50)
                 .animation(.easeInOut(duration: 0.3), value: isDismantled)
                 
-                // layer 1: connector lines
+                // layer 1: connector lines (horizontal from badge to rocket center)
                 ForEach(Array(parts.enumerated()), id: \.element.id) { index, _ in
-                    let circleY = topOffset + (outerGeo.size.height - topOffset) / 2 - (safeNumberH / 2) + (CGFloat(index) * numberGap) + (numberGap / 2)
+                    let partY = calculateTargetY(index: index, topOfRocketY: topOfRocketY, rocketHeight: rocketHeight)
                     let isLeft = index % 2 != 0
                     let circleX = isLeft
                         ? (outerGeo.size.width / 2) - numberXOffset
                         : (outerGeo.size.width / 2) + numberXOffset
-                    let topOfRocketY = topOffset + (outerGeo.size.height - topOffset) / 2 - (rocketHeight / 2)
-                    let targetY = calculateTargetY(index: index, topOfRocketY: topOfRocketY, rocketHeight: rocketHeight)
                     let targetX = outerGeo.size.width / 2
                     
                     Path { path in
-                        path.move(to: CGPoint(x: circleX, y: circleY))
+                        path.move(to: CGPoint(x: circleX, y: partY))
                         let horizontalOffset: CGFloat = isLeft ? 30 : -30
-                        path.addLine(to: CGPoint(x: circleX + horizontalOffset, y: circleY))
-                        path.addLine(to: CGPoint(x: targetX, y: targetY))
+                        path.addLine(to: CGPoint(x: circleX + horizontalOffset, y: partY))
+                        path.addLine(to: CGPoint(x: targetX, y: partY))
                     }
                     .stroke(
                         LinearGradient(
@@ -103,7 +103,7 @@ struct RealisticImageRocketExplorerView: View {
                         .scaledToFit()
                         .frame(height: rocketHeight)
                 }
-                .position(x: outerGeo.size.width / 2, y: outerGeo.size.height / 2)
+                .position(x: outerGeo.size.width / 2, y: rocketCenterY)
                 .scaleEffect(scale)
                 .offset(offset)
                 .animation(.spring(response: 0.4, dampingFraction: 0.8), value: isDismantled)
@@ -139,9 +139,9 @@ struct RealisticImageRocketExplorerView: View {
                 )
                 .zIndex(2)
                 
-                // layer 3: annotation labels with names
+                // layer 3: annotation labels positioned at actual part Y (like Apollo 11)
                 ForEach(Array(parts.enumerated()), id: \.element.id) { index, part in
-                    let circleY = topOffset + (outerGeo.size.height - topOffset) / 2 - (safeNumberH / 2) + (CGFloat(index) * numberGap) + (numberGap / 2)
+                    let partY = calculateTargetY(index: index, topOfRocketY: topOfRocketY, rocketHeight: rocketHeight)
                     let isLeft = index % 2 != 0
                     let circleX = isLeft
                         ? (outerGeo.size.width / 2) - numberXOffset
@@ -152,7 +152,7 @@ struct RealisticImageRocketExplorerView: View {
                             selectedPart = part
                         }
                     } label: {
-                        HStack(spacing: 10) {
+                        HStack(spacing: 8) {
                             if !isLeft {
                                 // label on the left for right-side items
                                 VStack(alignment: .trailing, spacing: 2) {
@@ -166,41 +166,11 @@ struct RealisticImageRocketExplorerView: View {
                                         .foregroundColor(.white.opacity(0.5))
                                         .lineLimit(1)
                                 }
-                                .frame(width: 80, alignment: .trailing)
+                                .frame(width: 90, alignment: .trailing)
                             }
                             
-                            // circle badge
-                            ZStack {
-                                Circle()
-                                    .fill(
-                                        selectedPart?.id == part.id
-                                            ? accentColor
-                                            : Color(white: 0.12)
-                                    )
-                                    .frame(width: 36, height: 36)
-                                    .overlay(
-                                        Circle().strokeBorder(
-                                            selectedPart?.id == part.id
-                                                ? accentColor
-                                                : part.swiftUIColor.opacity(0.5),
-                                            lineWidth: 1.5
-                                        )
-                                    )
-                                    .shadow(
-                                        color: selectedPart?.id == part.id
-                                            ? accentColor.opacity(0.5)
-                                            : part.swiftUIColor.opacity(0.3),
-                                        radius: 6
-                                    )
-                                
-                                Image(systemName: part.icon)
-                                    .font(.system(size: 13, weight: .semibold))
-                                    .foregroundColor(
-                                        selectedPart?.id == part.id
-                                            ? .white
-                                            : part.swiftUIColor
-                                    )
-                            }
+                            // circle badge with part image or icon
+                            partBadge(part: part)
                             
                             if isLeft {
                                 // label on the right for left-side items
@@ -215,12 +185,12 @@ struct RealisticImageRocketExplorerView: View {
                                         .foregroundColor(.white.opacity(0.5))
                                         .lineLimit(1)
                                 }
-                                .frame(width: 80, alignment: .leading)
+                                .frame(width: 90, alignment: .leading)
                             }
                         }
                     }
                     .buttonStyle(.plain)
-                    .position(x: circleX, y: circleY)
+                    .position(x: circleX, y: partY)
                     .opacity(animateIn ? 1 : 0)
                     .offset(x: animateIn ? 0 : (isLeft ? -20 : 20))
                 }
@@ -237,12 +207,87 @@ struct RealisticImageRocketExplorerView: View {
     
     // helpers
     
-    private func partSubtitle(for part: RocketPart) -> String {
-        if let heightSpec = part.specs.first(where: { $0.label.lowercased().contains("thrust") }) {
-            return heightSpec.value
+    // badge view: shows part image if available, otherwise SF symbol icon
+    @ViewBuilder
+    private func partBadge(part: RocketPart) -> some View {
+        let hasImage = part.partImageName != nil && UIImage(named: part.partImageName!) != nil
+        let isSelected = selectedPart?.id == part.id
+        
+        ZStack {
+            if hasImage {
+                Image(part.partImageName!)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 36, height: 36)
+                    .clipShape(Circle())
+                    .overlay(
+                        Circle().strokeBorder(
+                            isSelected ? accentColor : part.swiftUIColor.opacity(0.5),
+                            lineWidth: 1.5
+                        )
+                    )
+                    .shadow(
+                        color: isSelected ? accentColor.opacity(0.5) : part.swiftUIColor.opacity(0.3),
+                        radius: 6
+                    )
+            } else {
+                Circle()
+                    .fill(isSelected ? accentColor : Color(white: 0.12))
+                    .frame(width: 36, height: 36)
+                    .overlay(
+                        Circle().strokeBorder(
+                            isSelected ? accentColor : part.swiftUIColor.opacity(0.5),
+                            lineWidth: 1.5
+                        )
+                    )
+                    .shadow(
+                        color: isSelected ? accentColor.opacity(0.5) : part.swiftUIColor.opacity(0.3),
+                        radius: 6
+                    )
+                
+                Image(systemName: part.icon)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(isSelected ? .white : part.swiftUIColor)
+            }
         }
-        if let heightSpec = part.specs.first(where: { $0.label.lowercased().contains("height") }) {
-            return heightSpec.value
+    }
+    
+    private func partSubtitle(for part: RocketPart) -> String {
+        let name = part.name.lowercased()
+        
+        // for fairing/payload → show height
+        if name.contains("fairing") || name.contains("payload") || name.contains("ogive") {
+            if let spec = part.specs.first(where: { $0.label.lowercased().contains("height") }) {
+                return spec.value
+            }
+        }
+        
+        // for engine stages → show thrust
+        if name.contains("booster") || name.contains("s200") || name.contains("s-ic") || name.contains("first") {
+            if let spec = part.specs.first(where: { $0.label.lowercased().contains("total thrust") || $0.label.lowercased() == "thrust each" }) {
+                return spec.value
+            }
+            if let spec = part.specs.first(where: { $0.label.lowercased().contains("thrust") }) {
+                return spec.value
+            }
+        }
+        
+        // for stages → show thrust then engine
+        if name.contains("stage") || name.contains("cryogenic") || name.contains("c25") || name.contains("l110") || name.contains("core") {
+            if let spec = part.specs.first(where: { $0.label.lowercased().contains("thrust") }) {
+                return spec.value
+            }
+            if let spec = part.specs.first(where: { $0.label.lowercased().contains("engine") }) {
+                return spec.value
+            }
+        }
+        
+        // generic fallback: thrust > height > first spec
+        if let spec = part.specs.first(where: { $0.label.lowercased().contains("thrust") }) {
+            return spec.value
+        }
+        if let spec = part.specs.first(where: { $0.label.lowercased().contains("height") }) {
+            return spec.value
         }
         if let firstSpec = part.specs.first {
             return firstSpec.value
@@ -266,10 +311,41 @@ struct RealisticImageRocketExplorerView: View {
     
     private func calculateTargetY(index: Int, topOfRocketY: CGFloat, rocketHeight: CGFloat) -> CGFloat {
         let name = index < parts.count ? parts[index].name.lowercased() : ""
+        let rocketLower = rocketName.lowercased()
         let relativeY: CGFloat
         
+        // lvm3 / chandrayaan rocket — specific positions matched to lvm3_full image
+        if rocketLower.contains("lvm3") || rocketLower.contains("gslv") || rocketLower.contains("chandrayan") || rocketLower.contains("chandrayaan") {
+            if name.contains("fairing") || name.contains("payload") || name.contains("ogive") {
+                relativeY = 0.10
+            } else if name.contains("cryogenic") || name.contains("c25") {
+                relativeY = 0.28
+            } else if name.contains("l110") || name.contains("core stage") || name.contains("core") {
+                relativeY = 0.52
+            } else if name.contains("s200") || name.contains("solid booster") || name.contains("booster") {
+                relativeY = 0.78
+            } else {
+                let count = max(1, parts.count)
+                relativeY = count > 1 ? CGFloat(index) / CGFloat(count - 1) : 0.5
+            }
+        }
+        // h-iia / hayabusa rocket — specific positions matched to h2a_full image
+        else if rocketLower.contains("h-iia") || rocketLower.contains("h2a") || rocketLower.contains("hayabusa") {
+            if name.contains("fairing") || name.contains("payload") {
+                relativeY = 0.10
+            } else if name.contains("second stage") || name.contains("upper stage") || name.contains("second") {
+                relativeY = 0.28
+            } else if name.contains("first stage") || name.contains("core stage") || name.contains("first") {
+                relativeY = 0.58
+            } else if name.contains("booster") || name.contains("solid booster") || name.contains("srb") {
+                relativeY = 0.85
+            } else {
+                let count = max(1, parts.count)
+                relativeY = count > 1 ? CGFloat(index) / CGFloat(count - 1) : 0.5
+            }
+        }
         // saturn v parts (top to bottom): les, cm, sm, lm, s-ivb, s-ii, s-ic
-        if name.contains("escape") {
+        else if name.contains("escape") {
             relativeY = 0.03
         } else if name.contains("command") {
             relativeY = 0.12
@@ -290,13 +366,12 @@ struct RealisticImageRocketExplorerView: View {
             relativeY = 0.30
         } else if name.contains("booster") || name.contains("first stage") {
             relativeY = 0.65
-        // lvm3 parts
         } else if name.contains("cryogenic") || name.contains("c25") {
-            relativeY = 0.20
+            relativeY = 0.32
         } else if name.contains("l110") || name.contains("core stage") {
-            relativeY = 0.50
+            relativeY = 0.55
         } else if name.contains("s200") || name.contains("solid booster") {
-            relativeY = 0.80
+            relativeY = 0.82
         } else {
             // even distribution fallback
             let count = max(1, parts.count)
