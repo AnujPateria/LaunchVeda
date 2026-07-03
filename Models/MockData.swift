@@ -821,7 +821,8 @@ struct MockData {
                 RocketSpec(label: "Options", value: "4S (short) / 5S (long)"),
                 RocketSpec(label: "Material", value: "CFRP composite")
             ],
-            subparts: []
+            subparts: [],
+            partImageName: "h2a_fairing"
         ),
         RocketPart(
             id: "h2a_second",
@@ -839,7 +840,8 @@ struct MockData {
                 RocketPart(id: "h2a_le5b", name: "LE-5B Engine", icon: "flame.fill", description: "Expander bleed cycle engine. Highly efficient and restartable. Used for precise orbit insertion.", colorName: "silver", specs: [RocketSpec(label: "Thrust", value: "137 kN"), RocketSpec(label: "Isp", value: "447 s"), RocketSpec(label: "Cycle", value: "Expander bleed"), RocketSpec(label: "Restarts", value: "Multiple")], subparts: [
                     RocketPart(id: "le5b_nozzle", name: "Extended Nozzle", icon: "funnel.fill", description: "Regeneratively cooled nozzle extension for vacuum efficiency.", colorName: "darkgray", specs: [RocketSpec(label: "Expansion ratio", value: "110:1")], subparts: [])
                 ])
-            ]
+            ],
+            partImageName: "h2a_second_stage"
         ),
         RocketPart(
             id: "h2a_first",
@@ -860,7 +862,8 @@ struct MockData {
                     RocketPart(id: "le7a_turbo", name: "Turbopump", icon: "gear", description: "High-pressure dual turbopump assembly.", colorName: "silver", specs: [RocketSpec(label: "LOX pump pressure", value: "19 MPa")], subparts: [])
                 ]),
                 RocketPart(id: "h2a_first_tank", name: "Propellant Tanks", icon: "drop.fill", description: "Common bulkhead LH₂/LOX tank assembly.", colorName: "blue", specs: [RocketSpec(label: "LOX", value: "65,000 kg"), RocketSpec(label: "LH₂", value: "12,000 kg")], subparts: [])
-            ]
+            ],
+            partImageName: "h2a_first_stage"
         ),
         RocketPart(
             id: "h2a_srb",
@@ -877,7 +880,8 @@ struct MockData {
             subparts: [
                 RocketPart(id: "h2a_srb_grain", name: "Propellant Grain", icon: "circle.grid.3x3.fill", description: "Monolithic HTPB/AP composite propellant grain.", colorName: "orange", specs: [RocketSpec(label: "Mass", value: "65,000 kg")], subparts: []),
                 RocketPart(id: "h2a_srb_nozzle", name: "Movable Nozzle", icon: "funnel.fill", description: "Flexible-bearing gimballed nozzle for thrust vector control.", colorName: "darkgray", specs: [RocketSpec(label: "Gimbal", value: "±5°")], subparts: [])
-            ]
+            ],
+            partImageName: "h2a_srb"
         )
     ]
 
@@ -897,7 +901,8 @@ struct MockData {
             subparts: [
                 RocketPart(id: "sls_les_abort", name: "Abort Motor", icon: "flame.fill", description: "Provides high-thrust escape force for the Orion capsule.", colorName: "red", specs: [RocketSpec(label: "Thrust", value: "1,760 kN"), RocketSpec(label: "Burn time", value: "3.5 s")], subparts: []),
                 RocketPart(id: "sls_les_jettison", name: "Jettison Motor", icon: "arrow.up.circle.fill", description: "Separates the LAS from the crew module after it's no longer needed.", colorName: "orange", specs: [RocketSpec(label: "Burn time", value: "1.5 s")], subparts: [])
-            ]
+            ],
+            partImageName: "sls_les_part"
         ),
         RocketPart(
             id: "sls_orion",
@@ -914,7 +919,8 @@ struct MockData {
             subparts: [
                 RocketPart(id: "sls_orion_cm", name: "Crew Capsule", icon: "person.3.fill", description: "Pressurised crew module with life support, computers, and avionics.", colorName: "cream", specs: [RocketSpec(label: "Diameter", value: "5.02 m"), RocketSpec(label: "Height", value: "3.3 m")], subparts: []),
                 RocketPart(id: "sls_orion_sm", name: "European Service Module", icon: "cylinder.fill", description: "ESA-built service module providing propulsion, power, and thermal control.", colorName: "silver", specs: [RocketSpec(label: "Engine", value: "1× AJ10 (33 kN)"), RocketSpec(label: "Solar arrays", value: "4 wings (11.2 kW)")], subparts: [])
-            ]
+            ],
+            partImageName: "sls_orion_part"
         ),
         RocketPart(
             id: "sls_icps",
@@ -930,7 +936,8 @@ struct MockData {
             ],
             subparts: [
                 RocketPart(id: "sls_rl10", name: "RL-10B-2 Engine", icon: "flame.fill", description: "High-performance expander-cycle engine. Modified and uprated from the classic RL-10.", colorName: "silver", specs: [RocketSpec(label: "Thrust", value: "110 kN"), RocketSpec(label: "Expansion ratio", value: "285:1")], subparts: [])
-            ]
+            ],
+            partImageName: "sls_icps_part"
         ),
         RocketPart(
             id: "sls_core",
@@ -952,7 +959,8 @@ struct MockData {
                     RocketPart(id: "rs25_nozzle", name: "Bell Nozzle", icon: "funnel.fill", description: "Regeneratively cooled nozzle with hydrogen film cooling.", colorName: "darkgray", specs: [RocketSpec(label: "Expansion ratio", value: "77.5:1"), RocketSpec(label: "Exit diameter", value: "2.3 m")], subparts: [])
                 ]),
                 RocketPart(id: "sls_core_tank", name: "Propellant Tanks", icon: "drop.fill", description: "LOX tank forward, LH₂ tank aft. Aluminium-lithium alloy construction.", colorName: "blue", specs: [RocketSpec(label: "LOX", value: "225,000 kg"), RocketSpec(label: "LH₂", value: "508,000 kg"), RocketSpec(label: "Total", value: "733,000 kg")], subparts: [])
-            ]
+            ],
+            partImageName: "sls_core_part"
         ),
         RocketPart(
             id: "sls_srb",
@@ -971,7 +979,8 @@ struct MockData {
             subparts: [
                 RocketPart(id: "sls_srb_grain", name: "Propellant Segments (×5)", icon: "circle.grid.3x3.fill", description: "Five PBAN/AP propellant segments producing 14,700 kN per booster.", colorName: "orange", specs: [RocketSpec(label: "Mass each booster", value: "726,000 kg"), RocketSpec(label: "Propellant", value: "PBAN (solid)")], subparts: []),
                 RocketPart(id: "sls_srb_nozzle", name: "Vectorable Nozzle", icon: "funnel.fill", description: "Gimballed nozzle providing roll, pitch, and yaw control during boost phase.", colorName: "darkgray", specs: [RocketSpec(label: "Gimbal range", value: "±8°")], subparts: [])
-            ]
+            ],
+            partImageName: "sls_srb_part"
         )
     ]
 

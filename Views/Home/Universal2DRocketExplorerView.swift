@@ -258,6 +258,9 @@ struct InteriorCutawayView: View {
         if name.contains("h-iia") || name.contains("h2a") || name.contains("hayabusa") {
             return "h2a_interior"
         }
+        if name.contains("sls") {
+            return "sls_interior"
+        }
         return "saturn_v_cutaway_transparent"
     }
     

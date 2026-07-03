@@ -19,7 +19,7 @@ struct RealisticImageRocketExplorerView: View {
         if name.contains("h-iia") || name.contains("h2a") || name.contains("hayabusa") {
             return !isDismantled ? "h2a_expanded" : "h2a_assembled"
         }
-        if name.contains("sls") { return "sls_block1" }
+        if name.contains("sls") { return !isDismantled ? "sls_expanded" : "sls_assembled" }
         return !isDismantled ? "saturn_v_exploded_transparent" : "saturn_v_isolated"
     }
 
